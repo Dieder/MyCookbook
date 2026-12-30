@@ -1,4 +1,4 @@
-import { Chapter, LanguageCode, ThemeId } from '../types/cookbook';
+import { Chapter, DifficultyLevel, LanguageCode, Recipe, ThemeId } from '../types/cookbook';
 
 export interface LanguageOption {
   code: LanguageCode;
@@ -25,6 +25,8 @@ export const SEASON_OPTIONS = [
   'Late Autumn',
   'Winter',
 ] as const;
+
+export const DIFFICULTY_OPTIONS: DifficultyLevel[] = ['easy', 'medium', 'advanced'];
 
 export interface UIStrings {
   // Navigation & Preferences
@@ -319,6 +321,10 @@ export interface UIStrings {
   recipeSubtitleField: string;
   recipeRegionField: string;
   recipeSeasonField: string;
+  recipeDifficultyField: string;
+  difficultyEasy: string;
+  difficultyMedium: string;
+  difficultyAdvanced: string;
   recipePrepMinutesField: string;
   recipeCookMinutesField: string;
   recipeBaseServingsField: string;
@@ -747,6 +753,10 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     recipeSubtitleField: 'Editorial Subtitle',
     recipeRegionField: 'Culinary Region',
     recipeSeasonField: 'Season',
+    recipeDifficultyField: 'Difficulty',
+    difficultyEasy: 'Easy',
+    difficultyMedium: 'Medium',
+    difficultyAdvanced: 'Advanced',
     recipePrepMinutesField: 'Prep (min)',
     recipeCookMinutesField: 'Cook (min)',
     recipeBaseServingsField: 'Base Persons',
@@ -1171,6 +1181,10 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     recipeSubtitleField: 'Ondertitel',
     recipeRegionField: 'Regio',
     recipeSeasonField: 'Seizoen',
+    recipeDifficultyField: 'Moeilijkheidsgraad',
+    difficultyEasy: 'Makkelijk',
+    difficultyMedium: 'Gemiddeld',
+    difficultyAdvanced: 'Gevorderd',
     recipePrepMinutesField: 'Voorb. (min)',
     recipeCookMinutesField: 'Koken (min)',
     recipeBaseServingsField: 'Basispersonen',
@@ -1595,6 +1609,10 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     recipeSubtitleField: 'Sous-titre',
     recipeRegionField: 'Région',
     recipeSeasonField: 'Saison',
+    recipeDifficultyField: 'Difficulté',
+    difficultyEasy: 'Facile',
+    difficultyMedium: 'Moyen',
+    difficultyAdvanced: 'Avancé',
     recipePrepMinutesField: 'Prép. (min)',
     recipeCookMinutesField: 'Cuisson (min)',
     recipeBaseServingsField: 'Personnes de base',
@@ -2019,6 +2037,10 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     recipeSubtitleField: 'Subtítulo',
     recipeRegionField: 'Región',
     recipeSeasonField: 'Temporada',
+    recipeDifficultyField: 'Dificultad',
+    difficultyEasy: 'Fácil',
+    difficultyMedium: 'Medio',
+    difficultyAdvanced: 'Avanzado',
     recipePrepMinutesField: 'Prep. (min)',
     recipeCookMinutesField: 'Cocción (min)',
     recipeBaseServingsField: 'Personas base',
@@ -2443,6 +2465,10 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     recipeSubtitleField: 'Untertitel',
     recipeRegionField: 'Region',
     recipeSeasonField: 'Saison',
+    recipeDifficultyField: 'Schwierigkeitsgrad',
+    difficultyEasy: 'Einfach',
+    difficultyMedium: 'Mittel',
+    difficultyAdvanced: 'Fortgeschritten',
     recipePrepMinutesField: 'Vorb. (Min.)',
     recipeCookMinutesField: 'Kochen (Min.)',
     recipeBaseServingsField: 'Basispersonen',
@@ -2867,6 +2893,10 @@ export const UI_STRINGS: Record<LanguageCode, UIStrings> = {
     recipeSubtitleField: 'Sottotitolo',
     recipeRegionField: 'Regione',
     recipeSeasonField: 'Stagione',
+    recipeDifficultyField: 'Difficoltà',
+    difficultyEasy: 'Facile',
+    difficultyMedium: 'Medio',
+    difficultyAdvanced: 'Avanzato',
     recipePrepMinutesField: 'Prep. (min)',
     recipeCookMinutesField: 'Cottura (min)',
     recipeBaseServingsField: 'Persone base',
@@ -3039,6 +3069,49 @@ export function getLocalizedSeasonLabel(
     default:
       return season;
   }
+}
+
+export function getLocalizedDifficultyLabel(
+  difficulty: DifficultyLevel,
+  lang: LanguageCode
+): string {
+  const t = UI_STRINGS[lang];
+  switch (difficulty) {
+    case 'easy':
+      return t.difficultyEasy;
+    case 'medium':
+      return t.difficultyMedium;
+    case 'advanced':
+      return t.difficultyAdvanced;
+  }
+}
+
+export function resolveRecipeDifficulty(
+  recipe: Pick<Recipe, 'difficulty' | 'chapterId' | 'prepMinutes' | 'cookMinutes' | 'steps'>
+): DifficultyLevel {
+  if (
+    recipe.difficulty === 'easy' ||
+    recipe.difficulty === 'medium' ||
+    recipe.difficulty === 'advanced'
+  ) {
+    return recipe.difficulty;
+  }
+  const totalMinutes = (recipe.prepMinutes || 0) + (recipe.cookMinutes || 0);
+  if (
+    recipe.chapterId === 'quick-easy-meals' ||
+    recipe.chapterId === 'drinks' ||
+    totalMinutes <= 25
+  ) {
+    return 'easy';
+  }
+  if (
+    totalMinutes >= 75 ||
+    recipe.steps.length >= 6 ||
+    recipe.chapterId === 'baking-bread'
+  ) {
+    return 'advanced';
+  }
+  return 'medium';
 }
 
 export interface LocalizedBookMeta {

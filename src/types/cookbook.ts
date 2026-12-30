@@ -143,6 +143,8 @@ export interface RecipeStep {
   videoUrl?: string;
 }
 
+export type DifficultyLevel = 'easy' | 'medium' | 'advanced';
+
 export interface Recipe {
   id: string;
   chapterId: string;
@@ -151,6 +153,7 @@ export interface Recipe {
   subtitle: string;
   region: string;
   season: string;
+  difficulty?: DifficultyLevel;
   prepMinutes: number;
   cookMinutes: number;
   baseServings: number;

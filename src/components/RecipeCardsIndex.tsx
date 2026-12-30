@@ -7,6 +7,7 @@ import {
   ChevronRight,
   ChevronUp,
   Clock,
+  Gauge,
   ListChecks,
   MoreVertical,
   PlayCircle,
@@ -17,6 +18,8 @@ import {
 } from 'lucide-react';
 import {
   formatPersonLabel,
+  getLocalizedDifficultyLabel,
+  resolveRecipeDifficulty,
   UI_STRINGS,
 } from '../i18n/translations';
 import { Chapter, LanguageCode, Recipe, TechniqueClip, UnitSystem } from '../types/cookbook';
@@ -373,9 +376,9 @@ export function RecipeCardsIndex({
                   </div>
                 </div>
 
-                {/* Single Compact Row: Timer + Persons + Collapsible Ingredients Trigger */}
-                <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 text-xs font-mono text-[var(--text-muted)] tabular-nums min-w-0">
+                {/* Single Compact Row: Timer + Persons + Difficulty + Collapsible Ingredients Trigger */}
+                <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2 sm:gap-3">
+                  <div className="flex flex-wrap items-center gap-x-2 sm:gap-x-2.5 gap-y-1 text-xs font-mono text-[var(--text-muted)] tabular-nums min-w-0">
                     <span className="inline-flex items-center gap-1 whitespace-nowrap">
                       <Clock className="w-3.5 h-3.5 text-[var(--accent-secondary)] shrink-0" />
                       <span>
@@ -388,6 +391,13 @@ export function RecipeCardsIndex({
                       <span>{currentServings}</span>
                       <span className="hidden md:inline">
                         {formatPersonLabel(currentServings, lang)}
+                      </span>
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                      <Gauge className="w-3.5 h-3.5 text-[var(--accent-secondary)] shrink-0" />
+                      <span>
+                        {getLocalizedDifficultyLabel(resolveRecipeDifficulty(recipe), lang)}
                       </span>
                     </span>
                   </div>

@@ -10,7 +10,7 @@ import {
   where,
 } from 'firebase/firestore';
 import { auth, db } from './firebase';
-import { Recipe, RecipeStatus } from '../types/cookbook';
+import { DifficultyLevel, Recipe, RecipeStatus } from '../types/cookbook';
 import { normalizeOptionalYouTubeUrl } from '../utils/youtube';
 
 export enum OperationType {
@@ -78,6 +78,10 @@ export type CloudRecipeSourceType = 'ai-generated' | 'ai-customized' | 'contribu
 
 export function sanitizeDocId(raw: string): string {
   return raw.replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 120) || 'item';
+}
+
+function parseDifficulty(val: unknown): DifficultyLevel | undefined {
+  return val === 'easy' || val === 'medium' || val === 'advanced' ? val : undefined;
 }
 
 function clampNonEmpty(val: string | undefined, fallback: string, maxLen: number): string {
@@ -173,6 +177,10 @@ function buildRecipePayload(
     updatedAt: serverTimestamp(),
   };
 
+  const validDifficulty = parseDifficulty(recipe.difficulty);
+  if (validDifficulty) {
+    payload.difficulty = validDifficulty;
+  }
   if (recipe.parentRecipeId) {
     payload.parentRecipeId = sanitizeDocId(recipe.parentRecipeId);
   }
@@ -197,6 +205,7 @@ function mapSnapshotDocToRecipe(d: { id: string; data: () => Record<string, unkn
     subtitle: String(data.subtitle || ''),
     region: String(data.region || 'Paris'),
     season: String(data.season || 'All Seasons'),
+    difficulty: parseDifficulty(data.difficulty),
     prepMinutes: Number(data.prepMinutes ?? 15),
     cookMinutes: Number(data.cookMinutes ?? 20),
     baseServings: Number(data.baseServings ?? 4),

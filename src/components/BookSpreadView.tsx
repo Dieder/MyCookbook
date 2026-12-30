@@ -8,6 +8,7 @@ import {
   CalendarPlus,
   Check,
   Clock,
+  Gauge,
   ListChecks,
   Pause,
   Play,
@@ -23,6 +24,8 @@ import {
 } from 'lucide-react';
 import {
   formatPersonLabel,
+  getLocalizedDifficultyLabel,
+  resolveRecipeDifficulty,
   UI_STRINGS,
 } from '../i18n/translations';
 import {
@@ -703,6 +706,13 @@ export function BookSpreadView({
                 <span>{servings}</span>
                 <span className="hidden md:inline">
                   {formatPersonLabel(servings, lang)}
+                </span>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1">
+                <Gauge className="w-3.5 h-3.5 text-[var(--accent-secondary)]" />
+                <span>
+                  {getLocalizedDifficultyLabel(resolveRecipeDifficulty(recipe), lang)}
                 </span>
               </span>
               <span aria-hidden="true">·</span>

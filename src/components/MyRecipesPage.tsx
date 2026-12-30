@@ -5,6 +5,7 @@ import {
   Edit3,
   Eye,
   EyeOff,
+  Gauge,
   Plus,
   Search,
   Shield,
@@ -13,7 +14,12 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { formatPersonLabel, UI_STRINGS } from '../i18n/translations';
+import {
+  formatPersonLabel,
+  getLocalizedDifficultyLabel,
+  resolveRecipeDifficulty,
+  UI_STRINGS,
+} from '../i18n/translations';
 import {
   Chapter,
   LanguageCode,
@@ -325,6 +331,13 @@ export function MyRecipesPage({
                       <span>{recipe.baseServings}</span>
                       <span className="hidden md:inline">
                         {formatPersonLabel(recipe.baseServings, lang)}
+                      </span>
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Gauge className="w-3.5 h-3.5 text-[var(--accent-secondary)]" />
+                      <span>
+                        {getLocalizedDifficultyLabel(resolveRecipeDifficulty(recipe), lang)}
                       </span>
                     </span>
                   </div>

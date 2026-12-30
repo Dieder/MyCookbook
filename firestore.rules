@@ -144,6 +144,7 @@ service cloud.firestore {
           'subtitle',
           'region',
           'season',
+          'difficulty',
           'prepMinutes',
           'cookMinutes',
           'baseServings',
@@ -172,6 +173,7 @@ service cloud.firestore {
         data.subtitle is string && data.subtitle.size() >= 1 && data.subtitle.size() <= 240 &&
         data.region is string && data.region.size() >= 1 && data.region.size() <= 80 &&
         data.season is string && data.season.size() >= 1 && data.season.size() <= 40 &&
+        (!('difficulty' in data) || (data.difficulty is string && data.difficulty.size() <= 16 && data.difficulty in ['easy', 'medium', 'advanced'])) &&
         data.prepMinutes is int && data.prepMinutes >= 0 && data.prepMinutes <= 1440 &&
         data.cookMinutes is int && data.cookMinutes >= 0 && data.cookMinutes <= 1440 &&
         data.baseServings is int && data.baseServings >= 1 && data.baseServings <= 48 &&
@@ -408,6 +410,7 @@ service cloud.firestore {
           'subtitle',
           'region',
           'season',
+          'difficulty',
           'prepMinutes',
           'cookMinutes',
           'baseServings',

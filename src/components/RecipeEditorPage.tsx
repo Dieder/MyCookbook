@@ -11,12 +11,16 @@ import {
   Upload,
 } from 'lucide-react';
 import {
+  DIFFICULTY_OPTIONS,
+  getLocalizedDifficultyLabel,
   getLocalizedSeasonLabel,
+  resolveRecipeDifficulty,
   SEASON_OPTIONS,
   UI_STRINGS,
 } from '../i18n/translations';
 import {
   Chapter,
+  DifficultyLevel,
   Ingredient,
   LanguageCode,
   Recipe,
@@ -176,6 +180,9 @@ export function RecipeEditorPage({
   );
   const [region, setRegion] = useState(recipe?.region ?? 'Paris');
   const [season, setSeason] = useState(recipe?.season ?? 'All Seasons');
+  const [difficulty, setDifficulty] = useState<DifficultyLevel>(
+    recipe ? resolveRecipeDifficulty(recipe) : 'medium'
+  );
   const [prepMinutes, setPrepMinutes] = useState<number>(
     recipe?.prepMinutes ?? 15
   );
@@ -237,6 +244,7 @@ export function RecipeEditorPage({
     setChapterId(recipe?.chapterId ?? chapters[0]?.id ?? 'dinner');
     setRegion(recipe?.region ?? 'Paris');
     setSeason(recipe?.season ?? 'All Seasons');
+    setDifficulty(recipe ? resolveRecipeDifficulty(recipe) : 'medium');
     setPrepMinutes(recipe?.prepMinutes ?? 15);
     setCookMinutes(recipe?.cookMinutes ?? 25);
     setBaseServings(recipe?.baseServings ?? 4);
@@ -400,6 +408,7 @@ export function RecipeEditorPage({
           subtitle: cleanSubtitle.slice(0, 240),
           region: (region.trim() || 'Paris').slice(0, 80),
           season: (season.trim() || 'All Seasons').slice(0, 40),
+          difficulty,
           prepMinutes: Math.max(0, Math.min(1440, Math.round(Number(prepMinutes) || 0))),
           cookMinutes: Math.max(0, Math.min(1440, Math.round(Number(cookMinutes) || 0))),
           baseServings: Math.max(1, Math.min(48, Math.round(Number(baseServings) || 4))),
@@ -657,25 +666,60 @@ export function RecipeEditorPage({
             </div>
           </div>
 
-          <div>
-            <div className="flex items-center justify-between gap-2 mb-1.5">
-              <label
-                htmlFor="rec-author"
-                className="block text-[11px] font-mono uppercase tracking-[0.1em] text-[var(--text-muted)]"
-              >
-                {t.recipeChefAuthorField}
-              </label>
-              <span className="text-[11px] font-mono text-[var(--accent-secondary)]">
-                {t.chefLoggedInHint}
-              </span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <label
+                  htmlFor="rec-author"
+                  className="block text-[11px] font-mono uppercase tracking-[0.1em] text-[var(--text-muted)]"
+                >
+                  {t.recipeChefAuthorField}
+                </label>
+                <span className="text-[11px] font-mono text-[var(--accent-secondary)]">
+                  {t.chefLoggedInHint}
+                </span>
+              </div>
+              <input
+                id="rec-author"
+                type="text"
+                readOnly
+                value={defaultChefAuthor}
+                className="w-full px-3.5 py-2 bg-[var(--bg-elevated)]/60 border border-[var(--border-line)] text-sm font-serif text-[var(--text-ink)] cursor-default focus:outline-none"
+              />
             </div>
-            <input
-              id="rec-author"
-              type="text"
-              readOnly
-              value={defaultChefAuthor}
-              className="w-full px-3.5 py-2 bg-[var(--bg-elevated)]/60 border border-[var(--border-line)] text-sm font-serif text-[var(--text-ink)] cursor-default focus:outline-none"
-            />
+
+            <div>
+              <span
+                id="rec-difficulty-label"
+                className="block text-[11px] font-mono uppercase tracking-[0.1em] text-[var(--text-muted)] mb-1.5"
+              >
+                {t.recipeDifficultyField}
+              </span>
+              <div
+                role="group"
+                aria-labelledby="rec-difficulty-label"
+                className="grid grid-cols-3 border border-[var(--border-line)] bg-[var(--bg-paper)]"
+              >
+                {DIFFICULTY_OPTIONS.map((level) => {
+                  const active = difficulty === level;
+                  return (
+                    <button
+                      key={level}
+                      type="button"
+                      onClick={() => setDifficulty(level)}
+                      aria-pressed={active}
+                      className={`px-3 py-2 text-xs font-mono transition-colors cursor-pointer whitespace-nowrap ${
+                        active
+                          ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] font-medium'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text-ink)] hover:bg-[var(--bg-elevated)]/50'
+                      }`}
+                    >
+                      {getLocalizedDifficultyLabel(level, lang)}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </section>
 

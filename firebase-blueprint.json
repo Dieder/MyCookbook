@@ -151,6 +151,11 @@
           "minLength": 1,
           "maxLength": 40
         },
+        "difficulty": {
+          "type": "string",
+          "enum": ["easy", "medium", "advanced"],
+          "maxLength": 16
+        },
         "prepMinutes": {
           "type": "integer"
         },
